@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Assessment - AeroNaval English</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            300: '#9fb3c8',
+                            500: '#334e68',
+                            700: '#243b53',
+                            900: '#102a43',
+                        },
+                        aero: {
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .radar-bg {
+            background-image: radial-gradient(circle at center, rgba(14, 165, 233, 0.05) 0%, transparent 70%),
+                              repeating-radial-gradient(circle at center, transparent 0, transparent 40px, rgba(56, 189, 248, 0.05) 40px, rgba(56, 189, 248, 0.05) 41px);
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-navy-50 text-gray-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Simple Header -->
+    <header class="bg-navy-900 text-white p-6 shadow-md border-b-4 border-aero-500 radar-bg relative overflow-hidden">
+        <div class="container mx-auto max-w-3xl relative z-10 text-center">
+            <div class="inline-block bg-navy-800 p-3 rounded-full mb-4 border-2 border-aero-400 text-aero-400">
+                <i class="fa-solid fa-clipboard-check text-3xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold tracking-wider uppercase">Final Assessment</h1>
+            <p class="text-aero-400 font-medium tracking-widest text-sm mt-1">AeroNaval ESP Training Module</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-10 flex justify-center items-start">
+        
+        <div class="w-full max-w-3xl">
+            
+            <!-- Instructions Panel -->
+            <div id="instructions-panel" class="bg-white rounded-2xl shadow-lg border border-navy-100 p-8 mb-8">
+                <h2 class="text-2xl font-bold text-navy-900 mb-4 border-b pb-2 border-navy-100">
+                    <i class="fa-solid fa-circle-info text-aero-500 mr-2"></i> Briefing & Instructions
+                </h2>
+                <p class="text-navy-700 mb-4 text-lg">
+                    Welcome to your final operational assessment. This test evaluates your mastery of standard aviation and naval English phraseology.
+                </p>
+                <ul class="list-none space-y-3 text-navy-600 mb-8 bg-navy-50 p-4 rounded-lg border border-navy-100">
+                    <li><i class="fa-solid fa-check text-green-500 w-6"></i> There are <strong>10 questions</strong> in total.</li>
+                    <li><i class="fa-solid fa-check text-green-500 w-6"></i> Select the most accurate response for each operational scenario.</li>
+                    <li><i class="fa-solid fa-check text-green-500 w-6"></i> You will receive immediate feedback after selecting an option.</li>
+                    <li><i class="fa-solid fa-check text-green-500 w-6"></i> An 80% score (8/10) is required to pass the clearance check.</li>
+                </ul>
+                <div class="text-center">
+                    <button onclick="startAssessment()" class="bg-aero-600 hover:bg-aero-500 text-white text-lg font-bold py-3 px-10 rounded-xl shadow-md transition transform hover:-translate-y-1">
+                        BEGIN ASSESSMENT <i class="fa-solid fa-paper-plane ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Panel (Hidden initially) -->
+            <div id="quiz-panel" class="hidden bg-white rounded-2xl shadow-xl border border-navy-100 overflow-hidden relative">
+                
+                <!-- Progress Bar -->
+                <div class="h-2 w-full bg-navy-100">
+                    <div id="progress-bar" class="h-full bg-aero-500 transition-all duration-500" style="width: 0%;"></div>
+                </div>
+
+                <div class="p-8">
+                    <!-- Question Header -->
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="bg-navy-900 text-aero-400 text-xs font-bold px-3 py-1 rounded uppercase tracking-wide" id="question-counter">
+                            Question 1 of 10
+                        </span>
+                        <span class="text-sm font-semibold text-navy-400" id="score-tracker">Score: 0</span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h3 class="text-2xl font-semibold mb-8 text-navy-900 leading-snug" id="question-text">
+                        Loading question...
+                    </h3>
+
+                    <!-- Options Container -->
+                    <div id="options-container" class="space-y-4">
+                        <!-- Options injected by JS -->
+                    </div>
+
+                    <!-- Next Button (Hidden initially) -->
+                    <div class="mt-8 text-right hidden" id="next-btn-container">
+                        <button onclick="nextQuestion()" class="bg-navy-900 hover:bg-navy-700 text-white font-bold py-3 px-8 rounded-lg transition flex items-center gap-2 ml-auto">
+                            Next Protocol <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel (Hidden initially) -->
+            <div id="results-panel" class="hidden bg-white rounded-2xl shadow-xl border border-navy-100 p-10 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-4 bg-navy-900"></div>
+                
+                <div id="result-icon" class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 text-5xl">
+                    <!-- Icon injected by JS -->
+                </div>
+                
+                <h2 class="text-4xl font-bold text-navy-900 mb-2" id="result-title">Assessment Complete</h2>
+                <p class="text-xl text-navy-600 mb-8" id="result-message">Analyzing operational readiness...</p>
+                
+                <div class="bg-navy-50 border border-navy-100 rounded-xl p-6 mb-8 inline-block min-w-[250px]">
+                    <p class="text-sm text-navy-500 uppercase tracking-widest font-bold mb-1">Final Score</p>
+                    <p class="text-6xl font-black text-navy-900" id="final-score-text">0%</p>
+                    <p class="text-md font-medium text-navy-600 mt-2" id="score-fraction">0 / 10 Correct</p>
+                </div>
+
+                <div>
+                    <button onclick="location.reload()" class="bg-navy-900 hover:bg-navy-700 text-white font-bold py-3 px-8 rounded-lg transition shadow-md">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Restart Assessment
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-[#0b1b2b] text-center text-navy-500 py-6 border-t border-navy-800 text-sm mt-auto">
+        <p>AeroNaval ESP Training Program &copy; 2026. Authorized personnel only.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- QUIZ DATA ---
+        const quizData = [
+            {
+                question: "Which of the following terms refers to the right side of a ship or aircraft?",
+                options: ["Bow", "Port", "Starboard", "Stern"],
+                correct: 2
+            },
+            {
+                question: "ATC transmits: 'Alpha-One, abort takeoff, repeat, abort takeoff.' What is your immediate action?",
+                options: ["Acknowledge and continue the flight.", "Cut thrust and brake immediately.", "Ask for clarification.", "Turn starboard."],
+                correct: 1
+            },
+            {
+                question: "If Commander Miller says 'You are cleared for takeoff', what does it mean?",
+                options: ["You must abort the flight.", "You have authorization to begin your flight.", "You must clean the runway.", "You are lost on the radar."],
+                correct: 1
+            },
+            {
+                question: "What is the English term for 'Portaaviones'?",
+                options: ["Submarine", "Helipad", "Control Tower", "Aircraft Carrier"],
+                correct: 3
+            },
+            {
+                question: "Visibility drops to zero due to thick fog. You must rely entirely on instruments. This flight condition is called:",
+                options: ["VFR (Visual Flight Rules)", "IFR (Instrument Flight Rules)", "Mayday Protocol", "Holding Pattern"],
+                correct: 1
+            },
+            {
+                question: "Which part of an aircraft is known as the 'Cabina de mando'?",
+                options: ["The Cockpit", "The Tail", "The Wing", "The Landing Gear"],
+                correct: 0
+            },
+            {
+                question: "You need to report an emergency involving immediate danger to life or the vessel. You broadcast:",
+                options: ["Pan-Pan, Pan-Pan, Pan-Pan", "Securite, Securite", "Mayday, Mayday, Mayday", "Emergency, please help"],
+                correct: 2
+            },
+            {
+                question: "When a radio operator says 'Roger that', it means:",
+                options: ["I agree with your opinion.", "I have received and understood your last transmission.", "Please repeat your message.", "I am executing the command immediately."],
+                correct: 1
+            },
+            {
+                question: "You are the captain. Another vessel is approaching directly on your starboard (right) side. Who has the right of way?",
+                options: ["I do.", "The other vessel does.", "Neither of us.", "The largest vessel always."],
+                correct: 1
+            },
+            {
+                question: "What does the abbreviation 'ETA' stand for in navigation?",
+                options: ["Estimated Time of Arrival", "Emergency Tactical Action", "Engine Temperature Assessment", "External Target Area"],
+                correct: 0
+            }
+        ];
+
+        // --- STATE VARIABLES ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // --- DOM ELEMENTS ---
+        const instructionsPanel = document.getElementById('instructions-panel');
+        const quizPanel = document.getElementById('quiz-panel');
+        const resultsPanel = document.getElementById('results-panel');
+        
+        const questionCounter = document.getElementById('question-counter');
+        const scoreTracker = document.getElementById('score-tracker');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtnContainer = document.getElementById('next-btn-container');
+
+        // --- FUNCTIONS ---
+
+        function startAssessment() {
+            instructionsPanel.classList.add('hidden');
+            quizPanel.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Reset state for new question
+            nextBtnContainer.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            
+            const currentQ = quizData[currentQuestionIndex];
+            
+            // Update Headers
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            questionText.textContent = currentQ.question;
+            scoreTracker.textContent = `Score: ${score}`;
+            
+            // Update Progress Bar
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Create Option Buttons
+            currentQ.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-navy-100 bg-white hover:bg-navy-50 hover:border-aero-400 text-lg font-medium text-navy-800 flex justify-between items-center group';
+                btn.innerHTML = `<span class="flex-1">${option}</span> <div class="w-6 h-6 rounded-full border-2 border-navy-200 flex items-center justify-center icon-container"></div>`;
+                
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, selectedBtn) {
+            const currentQ = quizData[currentQuestionIndex];
+            const allButtons = optionsContainer.children;
+            
+            // Disable all buttons immediately
+            Array.from(allButtons).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-navy-50', 'hover:border-aero-400', 'cursor-pointer');
+            });
+
+            const isCorrect = (selectedIndex === currentQ.correct);
+
+            if (isCorrect) {
+                score++;
+                scoreTracker.textContent = `Score: ${score}`;
+                
+                // Style selected button (Correct)
+                selectedBtn.classList.replace('border-navy-100', 'border-green-500');
+                selectedBtn.classList.replace('bg-white', 'bg-green-50');
+                selectedBtn.classList.add('text-green-800');
+                const iconContainer = selectedBtn.querySelector('.icon-container');
+                iconContainer.classList.replace('border-navy-200', 'border-green-500');
+                iconContainer.classList.add('bg-green-500', 'text-white');
+                iconContainer.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+            } else {
+                // Style selected button (Wrong)
+                selectedBtn.classList.replace('border-navy-100', 'border-red-500');
+                selectedBtn.classList.replace('bg-white', 'bg-red-50');
+                selectedBtn.classList.add('text-red-800');
+                const iconContainer = selectedBtn.querySelector('.icon-container');
+                iconContainer.classList.replace('border-navy-200', 'border-red-500');
+                iconContainer.classList.add('bg-red-500', 'text-white');
+                iconContainer.innerHTML = '<i class="fa-solid fa-xmark text-xs"></i>';
+
+                // Highlight correct answer
+                const correctBtn = allButtons[currentQ.correct];
+                correctBtn.classList.replace('border-navy-100', 'border-green-500');
+                correctBtn.classList.replace('bg-white', 'bg-green-50');
+                const correctIconContainer = correctBtn.querySelector('.icon-container');
+                correctIconContainer.classList.replace('border-navy-200', 'border-green-500');
+                correctIconContainer.classList.add('bg-green-500', 'text-white');
+                correctIconContainer.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+            }
+
+            // Show Next Button
+            nextBtnContainer.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizPanel.classList.add('hidden');
+            resultsPanel.classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            
+            document.getElementById('final-score-text').textContent = `${percentage}%`;
+            document.getElementById('score-fraction').textContent = `${score} / ${quizData.length} Correct`;
+            
+            const resultIcon = document.getElementById('result-icon');
+            const resultTitle = document.getElementById('result-title');
+            const resultMessage = document.getElementById('result-message');
+
+            if (percentage >= 80) {
+                // Pass
+                resultIcon.classList.add('bg-green-100', 'text-green-600');
+                resultIcon.innerHTML = '<i class="fa-solid fa-medal"></i>';
+                resultTitle.textContent = "Clearance Granted";
+                resultMessage.textContent = "Excellent performance. You are cleared for active duty deployment.";
+                resultTitle.classList.add('text-green-700');
+            } else if (percentage >= 50) {
+                // Average
+                resultIcon.classList.add('bg-yellow-100', 'text-yellow-600');
+                resultIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                resultTitle.textContent = "Review Required";
+                resultMessage.textContent = "You passed basic protocols, but your operational vocabulary needs improvement.";
+            } else {
+                // Fail
+                resultIcon.classList.add('bg-red-100', 'text-red-600');
+                resultIcon.innerHTML = '<i class="fa-solid fa-ban"></i>';
+                resultTitle.textContent = "Clearance Denied";
+                resultMessage.textContent = "Critical communication errors detected. Return to base for immediate retraining.";
+                resultTitle.classList.add('text-red-700');
+            }
+        }
+    </script>
+</body>
+</html>
